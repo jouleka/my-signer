@@ -110,7 +110,7 @@ gem "omniauth-apple", github: "bvogel/omniauth-apple", branch: "fix/apple-sessio
 gem "ruby-saml", ">= 1.18.1"
 gem "omniauth-saml", "~> 2.1"
 
-gem "tailwindcss-rails", "~> 4.3"
+gem "tailwindcss-rails", "~> 4.3", groups: %i[development test assets]
 
 # Authorization
 gem "pundit"

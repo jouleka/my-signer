@@ -49,3 +49,15 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# Local development environments and signing material.
+.git
+.venv
+.ruby-lsp
+.deepwatch
+.claude
+*.p8
+*.p12
+*.pem
+*.key
+/vendor/bundle

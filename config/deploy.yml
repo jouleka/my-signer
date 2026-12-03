@@ -1,5 +1,6 @@
 # Name of your application. Used to uniquely configure containers.
 service: my-signer
+retain_containers: 1
 
 # Name of the container image.
 image: <%= ENV.fetch("KAMAL_IMAGE") %>
@@ -7,7 +8,12 @@ image: <%= ENV.fetch("KAMAL_IMAGE") %>
 # Deploy to these servers.
 servers:
   web:
-    - <%= ENV.fetch("DEPLOY_HOST") %>
+    hosts:
+      - <%= ENV.fetch("DEPLOY_HOST") %>
+    options:
+      memory: 704m
+      memory-swap: 704m
+      cpu-shares: 256
 
 # Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
 # Note: If using Cloudflare, set SSL/TLS encryption mode to "Full (strict)" to enable CF-to-app encryption.
@@ -55,7 +61,7 @@ env:
     - TURNSTILE_SECRET_KEY
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
-    SOLID_QUEUE_IN_PUMA: true
+    SOLID_QUEUE_IN_PUMA: async
 
     # Single-mode Puma avoids a master and extra web worker on the shared 2 GiB VPS.
     WEB_CONCURRENCY: 0
@@ -66,19 +72,12 @@ env:
     # have different concurrency demands than Puma.
     RAILS_MAX_THREADS: 3
 
-    # Primary DB pool, sized to Puma threads (3) + Sync::ParallelFanout's
-    # inner thread pool (up to SYNC_FANOUT_THREADS, default 6 — see
-    # app/services/sync/parallel_fanout.rb:18). Every fanout thread calls
-    # `with_connection`, so the pool must cover them or sync jobs raise
-    # ActiveRecord::ConnectionTimeoutError. 10 = 3 + 6 + 1 buffer.
-    PRIMARY_DB_POOL: 10
-
-    # Queue DB pool. Solid Queue's boot check sums threads across ALL worker
-    # blocks in config/queue.yml (4 + 2 + 1 = 7) and compares to this pool.
-    # 8 gives headroom for the supervisor/dispatcher internal queries. If
-    # this is too small, Solid Queue refuses to boot and (because
-    # SOLID_QUEUE_IN_PUMA=true) takes Puma down with it.
-    QUEUE_DB_POOL: 8
+    # Web requests, queue actors and sync fan-out share a single Rails process.
+    # Pools open connections on demand.
+    PRIMARY_DB_POOL: 16
+    QUEUE_DB_POOL: 16
+    SYNC_FANOUT_THREADS: 2
+    JOB_THREADS: 2
 
     # Application
     # NOTE: Read by config/initializers/base_url.rb; that initializer raises
@@ -131,7 +130,12 @@ builder:
 # PostgreSQL database accessory
 accessories:
   db:
-    image: postgres:16
+    image: <%= ENV.fetch("KAMAL_IMAGE") %>:pg16.11-compact-1
+    cmd: postgres -c shared_buffers=32MB
+    options:
+      memory: 192m
+      memory-swap: 192m
+      cpu-shares: 256
     host: <%= ENV.fetch("DEPLOY_HOST") %>
     port: "127.0.0.1:5432:5432"
     env:
