@@ -83,7 +83,8 @@ end
 
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
-  gem "capybara"
+  # The released 3.40.0 gem resets Chrome with a wildcard origin rejected by Chrome 158.
+  gem "capybara", github: "teamcapybara/capybara", ref: "0a1a87bbcee0b1380e3aa547cabc062e35946fdb"
   gem "selenium-webdriver"
   gem "webmock"
 end
@@ -110,7 +111,7 @@ gem "omniauth-apple", github: "bvogel/omniauth-apple", branch: "fix/apple-sessio
 gem "ruby-saml", ">= 1.18.1"
 gem "omniauth-saml", "~> 2.1"
 
-gem "tailwindcss-rails", "~> 4.3"
+gem "tailwindcss-rails", "~> 4.3", groups: %i[development test assets]
 
 # Authorization
 gem "pundit"

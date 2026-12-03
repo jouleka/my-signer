@@ -1,0 +1,7 @@
+[Unit]
+Description=Check MySigner storage each hour
+[Timer]
+OnCalendar=hourly
+Persistent=true
+[Install]
+WantedBy=timers.target

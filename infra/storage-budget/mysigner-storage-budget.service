@@ -1,0 +1,8 @@
+[Unit]
+Description=Check MySigner VPS storage budget
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/mysigner/check-storage.py
+Nice=15
+IOSchedulingClass=idle

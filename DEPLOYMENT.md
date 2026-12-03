@@ -66,3 +66,14 @@ Public sign-in, sign-up, password reset, confirmation/unlock resend and contact 
 
 - `TURNSTILE_SITE_KEY` (optional): the widget site key. Production defaults to the MySigner widget; development and test use Cloudflare's always-pass test keys.
 - `TURNSTILE_SECRET_KEY` (required in production): the widget secret. With Kamal it is read from `.kamal/secrets.d/turnstile_secret_key` (gitignored). If it is missing, the protected forms reject every submission.
+
+## Shared VPS footprint
+
+Build the compact PostgreSQL accessory for linux/amd64 from `infra/postgres` and publish it under the database tag in `config/deploy.yml` before a fresh Kamal setup. Its upstream digest pins the database engine, glibc and locale files. The image omits LLVM JIT. Build and test a new database tag when updating PostgreSQL. The normal web deploy keeps one previous stopped release and runs the queue workers and scheduler inside Puma.
+
+```sh
+docker buildx build --platform linux/amd64 --push \
+  -t "$KAMAL_IMAGE:pg16.11-compact-1" infra/postgres
+```
+
+The Hetzner host checks a 781,026,918-byte MySigner budget hourly. Read the measurement with `journalctl -u mysigner-storage-budget.service -n 10`. The service reports a failed check when over budget. It leaves customer data available for writes. The meter and units are in `infra/storage-budget`.
