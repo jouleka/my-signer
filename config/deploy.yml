@@ -110,7 +110,7 @@ aliases:
   console: app exec --interactive --reuse "bin/rails console"
   shell: app exec --interactive --reuse "bash"
   logs: app logs -f
-  dbc: app exec --interactive --reuse "bin/rails dbconsole"
+  dbc: accessory exec --interactive --reuse db "psql -U my_signer -d my_signer_production"
 
 # Use a persistent storage volume for Active Storage files.
 volumes:

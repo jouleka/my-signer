@@ -75,3 +75,5 @@ Build the compact PostgreSQL accessory for linux/amd64 from `infra/postgres` and
 docker buildx build --platform linux/amd64 --push \
   -t "$KAMAL_IMAGE:pg16.11-compact-1" infra/postgres
 ```
+
+The Hetzner host checks a 781,026,918-byte MySigner budget hourly. Read the measurement with `journalctl -u mysigner-storage-budget.service -n 10`. The service reports a failed check when over budget. It leaves customer data available for writes. The meter and units are in `infra/storage-budget`.
