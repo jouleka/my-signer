@@ -83,7 +83,8 @@ end
 
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
-  gem "capybara"
+  # The released 3.40.0 gem resets Chrome with a wildcard origin rejected by Chrome 158.
+  gem "capybara", github: "teamcapybara/capybara", ref: "0a1a87bbcee0b1380e3aa547cabc062e35946fdb"
   gem "selenium-webdriver"
   gem "webmock"
 end
